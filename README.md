@@ -50,3 +50,15 @@ Only the Supabase publishable key belongs in browser configuration. Never expose
 ## Current safety boundary
 
 This branch is a working application foundation, not a claim of fully production-ready tournament operations. Telegram delivery, room credential release, payment settlement/refunds, full roster-lock enforcement and end-to-end tests are not complete. Keep this branch separate from `main` until those items are implemented and verified.
+
+## Deployed Edge Functions
+
+- `telegram-publish`: authenticated staff-only Telegram announcement publisher.
+- `match-room-access`: staff writes AES-256-GCM encrypted room credentials; approved tournament participants can retrieve after the release timestamp.
+
+Before using these functions, add the following values in Supabase Dashboard → Edge Functions → Secrets:
+- `TELEGRAM_BOT_TOKEN` — Telegram bot token (keep private).
+- `TELEGRAM_CHAT_ID` — target group/channel chat ID.
+- `ROOM_SECRET` — base64-encoded 32 cryptographically random bytes. Keep it private and back it up securely; losing it makes existing room credentials unrecoverable.
+
+Do not put these values in GitHub, browser environment variables, or chat messages. The deployed functions return a clear configuration error until required secrets exist.
