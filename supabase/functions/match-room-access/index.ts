@@ -20,10 +20,14 @@ Deno.serve(async(req:Request)=>{if(req.method==="OPTIONS")return new Response("o
   }
   if(body.action!=="get")return json({error:"action must be set or get"},400);
   if(!staff){if(!match.room_release_at||new Date(match.room_release_at).getTime()>Date.now())return json({error:"Room details are not released yet"},403);
-   const{data:regs}=await admin.from("registrations").select("squad_id").eq("tournament_id",match.tournament_id).eq("user_id",auth.user.id).eq("status","approved").limit(1);
-   let allowed=!!regs?.length;
-   if(!allowed){const{data:player}=await admin.from("players").select("id").eq("user_id",auth.user.id).maybeSingle();if(player){const{data:members}=await admin.from("squad_members").select("squad_id").eq("player_id",player.id);const squadIds=(members||[]).map((m:any)=>m.squad_id);if(squadIds.length){const{data:teamRegs}=await admin.from("registrations").select("id").eq("tournament_id",match.tournament_id).eq("status","approved").in("squad_id",squadIds).limit(1);allowed=!!teamRegs?.length}}}
-   if(!allowed)return json({error:"Only approved tournament participants can access room details"},403);
+   // Every participant must have their own approved registration and verified payment.
+   // Squad membership is optional and never grants room access to another player.
+   const{data:regs, error:regErr}=await admin.from("registrations").select("id").eq("tournament_id",match.tournament_id).eq("user_id",auth.user.id).eq("status","approved").limit(1);
+   if(regErr)return json({error:"Could not verify your tournament registration"},500);
+   if(!regs?.length)return json({error:"Your individual player verification is pending or you are not registered for this tournament"},403);
+   const{data:payments,error:paymentErr}=await admin.from("payment_submissions").select("id").eq("registration_id",regs[0].id).eq("submitted_by",auth.user.id).eq("status","verified").limit(1);
+   if(paymentErr)return json({error:"Could not verify your payment status"},500);
+   if(!payments?.length)return json({error:"Your individual payment is not verified yet"},403);
   }
   const{data:secret,error}=await admin.rpc("read_match_secret",{p_match_id:match.id});if(error||!secret?.length)return json({error:"Room credentials are not available"},404);
   return json({room_id:await decrypt(secret[0].room_id_encrypted,key),room_password:await decrypt(secret[0].room_password_encrypted,key)});
