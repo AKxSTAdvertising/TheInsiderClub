@@ -40,5 +40,5 @@ footer{color:#5f6c80;margin-top:45px;letter-spacing:1.5px}footer span{color:var(
 @media(max-width:700px){.notification-area{margin:-5px 0 14px}.notification-popover{right:0}}
 
 /* Official DROPZONE X identity */
-.brand-logo{display:block;width:100%;max-width:226px;height:auto;object-fit:contain;object-position:left center}.crest-image{display:block;width:44px;height:44px;object-fit:contain;border:0;border-radius:13px}.crest-image.big{width:72px;height:72px;border-radius:18px}
-@media(max-width:700px){.brand-logo{width:190px;max-width:calc(100vw - 40px)}.crest-image.big{width:62px;height:62px}}
+.crest-image{display:block;width:54px;height:54px;object-fit:contain;border:0;border-radius:12px;flex:0 0 auto}.crest-image.big{width:92px;height:92px;border-radius:18px}
+@media(max-width:700px){.crest-image{width:42px;height:42px}.crest-image.big{width:72px;height:72px}}
